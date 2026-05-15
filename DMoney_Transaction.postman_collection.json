@@ -1,0 +1,3027 @@
+{
+  "info": {
+    "_postman_id": "31bff7d3-456a-4a44-bf9e-824b691783a1",
+    "name": "DMoney_Transaction",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "18991706"
+  },
+  "item": [
+    {
+      "name": "Admin Login",
+      "item": [
+        {
+          "name": "Admin login with valid data",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var url = \"http://localhost:5000\";\r",
+                  "pm.collectionVariables.set(\"Base_url\", url);\r",
+                  "\r",
+                  "var key = \"ROADTOSDET\";\r",
+                  "pm.collectionVariables.set(\"secretkey\", key);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "var token = jsondata.token;\r",
+                  "pm.collectionVariables.set(\"Admin_token\", token);\r",
+                  "\r",
+                  "pm.test(\"User can Login Successfully\",function()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.message).to.eql(\"Login successful\");\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"admin@dmoney.com\",\r\n  \"password\": \"1234\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/login",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin login with invalid email format",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Admin can't Login Successfully\",function()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.message).to.contain(\"User not found\");\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Status code is 404\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"admin#dmoney.com\",\r\n  \"password\": \"1234\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/login",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "User Create",
+      "item": [
+        {
+          "name": "Customer1_Creation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Status code is 201\", function () { \r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Customer_1 created successfully\", function()\r",
+                  "{ \r",
+                  "    pm.expect(jsondata.message).to.contain(\"Registration successful\");\r",
+                  "\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Customer status will be pending\", function () {\r",
+                  "    pm.expect(jsondata.user.status).to.equal(\"pending\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Customer role will be Customer\", function () {\r",
+                  "    pm.expect(jsondata.user.role).to.equal(\"Customer\");\r",
+                  "});\r",
+                  "\r",
+                  "var id = jsondata.user.id;\r",
+                  "var email = jsondata.user.email;\r",
+                  "var phonenumber = jsondata.user.phone_number;\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"Customer1_id\", id);\r",
+                  "pm.collectionVariables.set(\"Customer1_email\", email);\r",
+                  "pm.collectionVariables.set(\"Customer1_phone_number\", phonenumber);\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var randomId = _.random( 100000,999999 );\r",
+                  "\r",
+                  "var phonenumber = \"01701\" + randomId;\r",
+                  "\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"ramdomID\", randomId);\r",
+                  "pm.collectionVariables.set(\"randomPhoneNumber\", phonenumber);\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{Admin_token}}",
+                "type": "text",
+                "disabled": true
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"{{$randomFullName}}\",\r\n  \"email\": \"marjahan6469+{{ramdomID}}@gmail.com\",\r\n  \"password\": \"1234\",\r\n  \"phone_number\": \"{{randomPhoneNumber}}\",\r\n  \"nid\": \"9876543210\",\r\n  \"role\": \"Customer\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/register",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Customer Creation with existing email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Status code is 208\", function () { \r",
+                  "    pm.response.to.have.status(208);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Customer doesn't created with existing email\", function()\r",
+                  "{ \r",
+                  "    pm.expect(jsondata.message).to.contain(\"An account with this email already exists\");\r",
+                  "\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var randomId = _.random( 100000,999999 );\r",
+                  "\r",
+                  "var phonenumber = \"01701\" + randomId;\r",
+                  "\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"ramdomID\", randomId);\r",
+                  "pm.collectionVariables.set(\"randomPhoneNumber\", phonenumber);\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{Admin_token}}",
+                "type": "text",
+                "disabled": true
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"{{$randomFullName}}\",\r\n  \"email\": \"salmansrabon+customer2@gmail.com\",\r\n  \"password\": \"1234\",\r\n  \"phone_number\": \"{{randomPhoneNumber}}\",\r\n  \"nid\": \"9876543210\",\r\n  \"role\": \"Customer\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/register",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Customer Creation with existing Phone number",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Status code is 208\", function () { \r",
+                  "    pm.response.to.have.status(208);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Customer doesn't created with existing Phone number\", function()\r",
+                  "{ \r",
+                  "    pm.expect(jsondata.message).to.contain(\"this phone number already exists\");\r",
+                  "\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var randomId = _.random( 100000,999999 );\r",
+                  "\r",
+                  "/*var phonenumber = \"01701\" + randomId;\r",
+                  "\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"ramdomID\", randomId);\r",
+                  "pm.collectionVariables.set(\"randomPhoneNumber\", phonenumber);*/\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{Admin_token}}",
+                "type": "text",
+                "disabled": true
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"{{$randomFullName}}\",\r\n  \"email\": \"marjahan6469+{{ramdomID}}@gmail.com\",\r\n  \"password\": \"1234\",\r\n  \"phone_number\": \"01686606903\",\r\n  \"nid\": \"9876543210\",\r\n  \"role\": \"Customer\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/register",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Customer Creation with invalid phone no (less then 11 char)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Status code is 400\", function () { \r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Customer doesn't created because of invalid phone number length\", function ()\r",
+                  "{ \r",
+                  "    pm.expect(jsondata.message).to.contain(\"length must be 11 characters long\");\r",
+                  "\r",
+                  "});\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var randomId = _.random( 100000,999999 );\r",
+                  "\r",
+                  "var phonenumber = \"0170\" + randomId;\r",
+                  "\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"ramdomID\", randomId);\r",
+                  "pm.collectionVariables.set(\"randomPhoneNumber\", phonenumber);\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{Admin_token}}",
+                "type": "text",
+                "disabled": true
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"{{$randomFullName}}\",\r\n  \"email\": \"salmansrabon+customer2@gmail.com\",\r\n  \"password\": \"1234\",\r\n  \"phone_number\": \"{{randomPhoneNumber}}\",\r\n  \"nid\": \"9876543210\",\r\n  \"role\": \"Customer\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/register",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Customer2_Creation(self_reg)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Status code is 201\", function () { \r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Customer2 created successfully\", function()\r",
+                  "{ \r",
+                  "    pm.expect(jsondata.message).to.contain(\"Registration successful\");\r",
+                  "\r",
+                  "});\r",
+                  "\r",
+                  "var id = jsondata.user.id;\r",
+                  "var email = jsondata.user.email;\r",
+                  "var phonenumber = jsondata.user.phone_number;\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"Customer2_id\", id);\r",
+                  "pm.collectionVariables.set(\"Customer2_email\", email);\r",
+                  "pm.collectionVariables.set(\"Customer2_phone_number\", phonenumber);\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var randomId = _.random( 100000,999999 );\r",
+                  "\r",
+                  "var phonenumber = \"01701\" + randomId;\r",
+                  "\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"ramdomID\", randomId);\r",
+                  "pm.collectionVariables.set(\"randomPhoneNumber\", phonenumber);\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{Admin_token}}",
+                "type": "text",
+                "disabled": true
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"{{$randomFullName}}\",\r\n  \"email\": \"marjahan6469+{{ramdomID}}@gmail.com\",\r\n  \"password\": \"1234\",\r\n  \"phone_number\": \"{{randomPhoneNumber}}\",\r\n  \"nid\": \"9876543210\",\r\n  \"role\": \"Customer\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/register",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Agent creation(self-reg)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var randomId = _.random( 100000,999999 );\r",
+                  "\r",
+                  "var phonenumber = \"01701\" + randomId;\r",
+                  "\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"ramdomID\", randomId);\r",
+                  "pm.collectionVariables.set(\"randomPhoneNumber\", phonenumber);\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Agent created successfully\", function () {\r",
+                  "    pm.expect(jsondata.message).to.contain(\"Registration successful\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Status code is 201\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "}); \r",
+                  "\r",
+                  "pm.test(\"Agent status will be pending\", function () {\r",
+                  "    pm.expect(jsondata.user.status).to.equal(\"pending\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Agent role will be Agent\", function () {\r",
+                  "    pm.expect(jsondata.user.role).to.equal(\"Agent\");\r",
+                  "});\r",
+                  "\r",
+                  "var id = jsondata.user.id;\r",
+                  "var email = jsondata.user.email;    \r",
+                  "var phoneNum = jsondata.user.phone_number;\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"Agent_id\", id);\r",
+                  "pm.collectionVariables.set(\"Agent_email\", email);\r",
+                  "pm.collectionVariables.set(\"Agent_phonNumber\", phoneNum);\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{Admin_token}}",
+                "type": "text",
+                "disabled": true
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"{{$randomFullName}}\",\r\n  \"email\": \"marjahan6469+{{ramdomID}}@gmail.com\",\r\n  \"password\": \"1234\",\r\n  \"phone_number\":\"{{randomPhoneNumber}}\",\r\n  \"nid\": \"9876543210\",\r\n  \"role\": \"Agent\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/register",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Agent create with existing email",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var randomId = _.random( 100000,999999 );\r",
+                  "\r",
+                  "var phonenumber = \"01701\" + randomId;\r",
+                  "\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"ramdomID\", randomId);\r",
+                  "pm.collectionVariables.set(\"randomPhoneNumber\", phonenumber);\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Agent doesn't created with existing email\", function () {\r",
+                  "    pm.expect(jsondata.message).to.contain(\"this email already exists\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Status code is 208\", function () {\r",
+                  "    pm.response.to.have.status(208);\r",
+                  "}); \r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{Admin_token}}",
+                "type": "text",
+                "disabled": true
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"{{$randomFullName}}\",\r\n  \"email\": \"salmansrabon+agent@gmail.com\",\r\n  \"password\": \"1234\",\r\n  \"phone_number\":\"{{randomPhoneNumber}}\",\r\n  \"nid\": \"9876543210\",\r\n  \"role\": \"Agent\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/register",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Agent creation with existing  phone_No",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var randomId = _.random( 100000,999999 );\r",
+                  "\r",
+                  "var phonenumber = \"01701\" + randomId;\r",
+                  "\r",
+                  "\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Agent doesn't created with existing phone number\", function () {\r",
+                  "    pm.expect(jsondata.message).to.contain(\"this phone number already exists\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Status code is 208\", function () {\r",
+                  "    pm.response.to.have.status(208);\r",
+                  "}); \r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{Admin_token}}",
+                "type": "text",
+                "disabled": true
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"{{$randomFullName}}\",\r\n  \"email\": \"marjahan6469+{{ramdomID}}@gmail.com\",\r\n  \"password\": \"1234\",\r\n  \"phone_number\":\"01686606901\",\r\n  \"nid\": \"9876543210\",\r\n  \"role\": \"Agent\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/register",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Agent create with invalid phone no( less then 11 char)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var randomId = _.random( 100000,999999 );\r",
+                  "\r",
+                  "var phonenumber = \"0170\" + randomId;\r",
+                  "\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"ramdomID\", randomId);\r",
+                  "pm.collectionVariables.set(\"randomPhoneNumber\", phonenumber);\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Agent doesn't created because of invalid phone number length\", function () {\r",
+                  "    pm.expect(jsondata.message).to.contain(\"length must be 11 characters long\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Status code is 400\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "}); \r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{Admin_token}}",
+                "type": "text",
+                "disabled": true
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"{{$randomFullName}}\",\r\n  \"email\": \"marjahan6469+{{ramdomID}}@gmail.com\",\r\n  \"password\": \"1234\",\r\n  \"phone_number\":\"{{randomPhoneNumber}}\",\r\n  \"nid\": \"9876543210\",\r\n  \"role\": \"Agent\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/register",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "User Activate",
+      "item": [
+        {
+          "name": "Activate_Agent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Status code is 200\", function () { \r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Agent status updated successfully\", function()\r",
+                  "{ \r",
+                  "    pm.expect(jsondata.message).to.contain(\"User updated successfully\");\r",
+                  "\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Agent status will be active\", function () {\r",
+                  "    pm.expect(jsondata.user.status).to.equal(\"active\");\r",
+                  "});\r",
+                  "\r",
+                  "\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{Admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"status\": \"active\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/update/{{Agent_id}}",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "update",
+                "{{Agent_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Activate_Agent with invalid ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Status code is 404\", function () { \r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Agent doesn't updated with invalid id\", function()\r",
+                  "{ \r",
+                  "    pm.expect(jsondata.message).to.contain(\"User not found\");\r",
+                  "\r",
+                  "});\r",
+                  "\r",
+                  "\r",
+                  "\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{Admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"status\": \"active\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/update/{423435}",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "update",
+                "{423435}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Activate_Agent without admin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Status code is 401\", function () { \r",
+                  "    pm.response.to.have.status(401);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Agent doesn't updated because of missing token\", function ()\r",
+                  "{ \r",
+                  "    pm.expect(jsondata.message).to.contain(\"No Token Found!\");\r",
+                  "\r",
+                  "});\r",
+                  "\r",
+                  "\r",
+                  "\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{Admin_token}}",
+                "type": "text",
+                "disabled": true
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"status\": \"active\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/update/{423435}",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "update",
+                "{423435}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Activate_Customer_1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Status code is 200\", function () { \r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Customer status updated successfully\", function()\r",
+                  "{ \r",
+                  "    pm.expect(jsondata.message).to.contain(\"User updated successfully\");\r",
+                  "\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Customer_1 status will be Active\", function () {\r",
+                  "    pm.expect(jsondata.user.status).to.equal(\"active\");\r",
+                  "});\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{Admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"status\": \"active\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/update/{{Customer1_id}}",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "update",
+                "{{Customer1_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Activate_Customer_1 invalid ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Status code is 404\", function () { \r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Customer doesn't updated with invalid id\", function()\r",
+                  "{ \r",
+                  "    pm.expect(jsondata.message).to.contain(\"User not found\");\r",
+                  "\r",
+                  "});\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{Admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"status\": \"active\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/update/{3932578364}",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "update",
+                "{3932578364}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Activate_Customer_2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Status code is 200\", function () { \r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Customer_2 status updated successfully\", function()\r",
+                  "{ \r",
+                  "    pm.expect(jsondata.message).to.contain(\"User updated successfully\");\r",
+                  "\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Customer_2 status will be Active\", function () {\r",
+                  "    pm.expect(jsondata.user.status).to.equal(\"active\");\r",
+                  "});\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{Admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"status\": \"active\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/update/{{Customer2_id}}",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "update",
+                "{{Customer2_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "System to Agent Deposit",
+      "item": [
+        {
+          "name": "System_Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "var token = jsondata.token;\r",
+                  "pm.collectionVariables.set(\"System_token\", token);\r",
+                  "\r",
+                  "pm.test(\"System can Login Successfully\",function()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.message).to.eql(\"Login successful\");\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"System\",\r\n  \"password\": \"1234\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/login",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "System_to_Agent_Deposite",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Amount deposit successfully\",function()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.message).to.eql(\"SYSTEM deposit to Agent successful\");\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Status code is 201\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{System_token}}",
+                "type": "text"
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"from_account\": \"SYSTEM\",\r\n  \"to_account\": \"{{Agent_phonNumber}}\",\r\n  \"amount\": 5000\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/transaction/deposit",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "transaction",
+                "deposit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "System_to_Agent_Deposite with negative amount",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Negative amount doesn't deposit \",function()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.message).to.eql(\"Amount must be a valid number greater than 0\");\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Status code is 400\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{System_token}}",
+                "type": "text"
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"from_account\": \"SYSTEM\",\r\n  \"to_account\": \"{{Agent_phonNumber}}\",\r\n  \"amount\": -5000\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/transaction/deposit",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "transaction",
+                "deposit"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Agent Login",
+      "item": [
+        {
+          "name": "Agent_primary_login",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"{{Agent_email}}\",\r\n  \"password\": \"1234\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/login",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Gmail list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsondata = pm.response.json();\r",
+                  "\r",
+                  "let latestEmailid = jsondata.messages[0].id;\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"Emailid\", latestEmailid);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{G_token}}",
+                "type": "text"
+              },
+              {
+                "key": "",
+                "value": "",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://gmail.googleapis.com/gmail/v1/users/me/messages",
+              "protocol": "https",
+              "host": [
+                "gmail",
+                "googleapis",
+                "com"
+              ],
+              "path": [
+                "gmail",
+                "v1",
+                "users",
+                "me",
+                "messages"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Read email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsondata = pm.response.json();\r",
+                  "\r",
+                  "let snippet = jsondata.snippet;\r",
+                  "\r",
+                  "let otp = snippet.match(/\\b\\d{4}\\b/)[0];\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"OTP\", otp);\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{G_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://gmail.googleapis.com/gmail/v1/users/me/messages/{{Emailid}}",
+              "protocol": "https",
+              "host": [
+                "gmail",
+                "googleapis",
+                "com"
+              ],
+              "path": [
+                "gmail",
+                "v1",
+                "users",
+                "me",
+                "messages",
+                "{{Emailid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Agent verify with invalid OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "\r",
+                  "pm.test(\"Agent can't Login Successfully\",function()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.message).to.eql(\"Invalid OTP. Please try again.\");\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Status code is 401\", function () {\r",
+                  "    pm.response.to.have.status(401);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"identifier\": \"{{Agent_email}}\",\r\n  \"otp\": \"88877\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/verify-otp",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "verify-otp"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Agent verify OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "var token = jsondata.token;\r",
+                  "pm.collectionVariables.set(\"AGENT_token\", token);\r",
+                  "\r",
+                  "pm.test(\"User can Login Successfully\",function()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.message).to.eql(\"Login successful\");\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"identifier\": \"{{Agent_email}}\",\r\n  \"otp\": \"{{OTP}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/verify-otp",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "verify-otp"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Agent to customer Deposit",
+      "item": [
+        {
+          "name": "Agent to customer1 deposit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Agent can deposit Successfully\",function()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.message).to.eql(\"Deposit successful\");\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Status code is 201\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{AGENT_token}}",
+                "type": "text"
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"from_account\": \"{{Agent_phonNumber}}\",\r\n  \"to_account\": \"{{Customer1_phone_number}}\",\r\n  \"amount\": 2000\r\n}"
+            },
+            "url": {
+              "raw": "{{Base_url}}/transaction/deposit",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "transaction",
+                "deposit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Agent to customer1 deposit Insufficient Balance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Agent can't deposit Insufficient Balance\",function()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.message).to.contain(\"maximum deposit amount is 10000 tk\");\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Status code is 400\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{AGENT_token}}",
+                "type": "text"
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"from_account\": \"{{Agent_phonNumber}}\",\r\n  \"to_account\": \"{{Customer1_phone_number}}\",\r\n  \"amount\": 200000\r\n}"
+            },
+            "url": {
+              "raw": "{{Base_url}}/transaction/deposit",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "transaction",
+                "deposit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Agent to customer1 deposit negative amount",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Agent can't deposit negative amount\",function()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.message).to.contain(\" number greater than 0\");\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Status code is 400\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{AGENT_token}}",
+                "type": "text"
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"from_account\": \"{{Agent_phonNumber}}\",\r\n  \"to_account\": \"{{Customer1_phone_number}}\",\r\n  \"amount\": -20000\r\n}"
+            },
+            "url": {
+              "raw": "{{Base_url}}/transaction/deposit",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "transaction",
+                "deposit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Agent deposit to inactive/invalid customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Agent can't deposit invalid account\",function()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.message).to.contain(\"Account does not exist\");\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Status code is 404\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{AGENT_token}}",
+                "type": "text"
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"from_account\": \"{{Agent_phonNumber}}\",\r\n  \"to_account\": \"ejkertw\",\r\n  \"amount\": 20000\r\n}"
+            },
+            "url": {
+              "raw": "{{Base_url}}/transaction/deposit",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "transaction",
+                "deposit"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Customer 1 Login",
+      "item": [
+        {
+          "name": "Customer1_primary_login",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"{{Customer1_email}}\",\r\n  \"password\": \"1234\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/login",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Gmail list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsondata = pm.response.json();\r",
+                  "\r",
+                  "let latestEmailid = jsondata.messages[0].id;\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"Customer1_Emailid\", latestEmailid);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{G_token}}",
+                "type": "text"
+              },
+              {
+                "key": "",
+                "value": "",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://gmail.googleapis.com/gmail/v1/users/me/messages",
+              "protocol": "https",
+              "host": [
+                "gmail",
+                "googleapis",
+                "com"
+              ],
+              "path": [
+                "gmail",
+                "v1",
+                "users",
+                "me",
+                "messages"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Read email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsondata = pm.response.json();\r",
+                  "\r",
+                  "let snippet = jsondata.snippet;\r",
+                  "\r",
+                  "let otp = snippet.match(/\\b\\d{4}\\b/)[0];\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"OTP\", otp);\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{G_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://gmail.googleapis.com/gmail/v1/users/me/messages/{{Customer1_Emailid}}",
+              "protocol": "https",
+              "host": [
+                "gmail",
+                "googleapis",
+                "com"
+              ],
+              "path": [
+                "gmail",
+                "v1",
+                "users",
+                "me",
+                "messages",
+                "{{Customer1_Emailid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Customer_1 verify with invalid OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "\r",
+                  "pm.test(\"Customer can't Login Successfully\",function()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.message).to.eql(\"Invalid OTP. Please try again.\");\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Status code is 401\", function () {\r",
+                  "    pm.response.to.have.status(401);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"identifier\": \"{{Customer1_email}}\",\r\n  \"otp\": \"3749385\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/verify-otp",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "verify-otp"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Customer_1 verify OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "var token = jsondata.token;\r",
+                  "pm.collectionVariables.set(\"Customer1_token\", token);\r",
+                  "\r",
+                  "pm.test(\"User can Login Successfully\",function()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.message).to.eql(\"Login successful\");\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"identifier\": \"{{Customer1_email}}\",\r\n  \"otp\": \"{{OTP}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/verify-otp",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "verify-otp"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Customer_1 to Customer_2 Sendmoney",
+      "item": [
+        {
+          "name": "Customer_1 to Customer_2(Sendmoney)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Customer can sendmoney Successfully\",function()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.message).to.eql(\"Send money successful\");\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Status code is 201\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Transaction fee is 5\", function ()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.fee).to.eql(5);\r",
+                  "})"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{Customer1_token}}",
+                "type": "text"
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"from_account\": \"{{Customer1_phone_number}}\",\r\n  \"to_account\": \"{{Customer2_phone_number}}\",\r\n  \"amount\": 1000\r\n}"
+            },
+            "url": {
+              "raw": "{{Base_url}}/transaction/sendmoney",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "transaction",
+                "sendmoney"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Customer_1 to Customer_2 sendmoney with negative value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Customer can't sendmoney with negative amount\",function()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.message).to.contain(\"number greater than 0\");\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Status code is 400\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{Customer1_token}}",
+                "type": "text"
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"from_account\": \"{{Customer1_phone_number}}\",\r\n  \"to_account\": \"{{Customer2_phone_number}}\",\r\n  \"amount\": -1000\r\n}"
+            },
+            "url": {
+              "raw": "{{Base_url}}/transaction/sendmoney",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "transaction",
+                "sendmoney"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Customer_2 Login",
+      "item": [
+        {
+          "name": "Customer2_primary_login",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"{{Customer2_email}}\",\r\n  \"password\": \"1234\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/login",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Gmail list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsondata = pm.response.json();\r",
+                  "\r",
+                  "let latestEmailid = jsondata.messages[0].id;\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"Customer2_Emailid\", latestEmailid);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{G_token}}",
+                "type": "text"
+              },
+              {
+                "key": "",
+                "value": "",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://gmail.googleapis.com/gmail/v1/users/me/messages",
+              "protocol": "https",
+              "host": [
+                "gmail",
+                "googleapis",
+                "com"
+              ],
+              "path": [
+                "gmail",
+                "v1",
+                "users",
+                "me",
+                "messages"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Read email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsondata = pm.response.json();\r",
+                  "\r",
+                  "let snippet = jsondata.snippet;\r",
+                  "\r",
+                  "let otp = snippet.match(/\\b\\d{4}\\b/)[0];\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"OTP_2\", otp);\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{G_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://gmail.googleapis.com/gmail/v1/users/me/messages/{{Customer2_Emailid}}",
+              "protocol": "https",
+              "host": [
+                "gmail",
+                "googleapis",
+                "com"
+              ],
+              "path": [
+                "gmail",
+                "v1",
+                "users",
+                "me",
+                "messages",
+                "{{Customer2_Emailid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Customer_2 verify invalid OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "\r",
+                  "pm.test(\"Customer can't Login Successfully\",function()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.message).to.eql(\"Invalid OTP. Please try again.\");\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Status code is 401\", function () {\r",
+                  "    pm.response.to.have.status(401);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"identifier\": \"{{Customer2_email}}\",\r\n  \"otp\": \"676779\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/verify-otp",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "verify-otp"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Customer_2 verify OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "var token = jsondata.token;\r",
+                  "pm.collectionVariables.set(\"Customer2_token\", token);\r",
+                  "\r",
+                  "pm.test(\"User can Login Successfully\",function()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.message).to.eql(\"Login successful\");\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"identifier\": \"{{Customer2_email}}\",\r\n  \"otp\": \"{{OTP_2}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Base_url}}/user/verify-otp",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "user",
+                "verify-otp"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Customer_2 cashout from Agent",
+      "item": [
+        {
+          "name": "Customer_2 cashhout Agent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Customer can cashout Successfully\",function()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.message).to.eql(\"Withdraw successful\");\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Status code is 201\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Transaction fee is 5\",function()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.fee).to.eql(5);\r",
+                  "})"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{Customer2_token}}",
+                "type": "text"
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "\r\n{\r\n  \"from_account\": \"{{Customer2_phone_number}}\",\r\n  \"to_account\": \"{{Agent_phonNumber}}\",\r\n  \"amount\": 500\r\n}"
+            },
+            "url": {
+              "raw": "{{Base_url}}/transaction/withdraw",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "transaction",
+                "withdraw"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Customer_2 cashhout from Agent with negative amount",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Customer doesn't cashout with negative amount\",function()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.message).to.contain(\"number greater than 0\");\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Status code is 400\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{Customer2_token}}",
+                "type": "text"
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "\r\n{\r\n  \"from_account\": \"{{Customer2_phone_number}}\",\r\n  \"to_account\": \"{{Agent_phonNumber}}\",\r\n  \"amount\": -500\r\n}"
+            },
+            "url": {
+              "raw": "{{Base_url}}/transaction/withdraw",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "transaction",
+                "withdraw"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Customer_2 cashhout with invalid Agent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsondata = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Customer can't cashout with invalid agent\",function()\r",
+                  "{\r",
+                  "    pm.expect(jsondata.message).to.eql(\"To Account does not exist\");\r",
+                  "})\r",
+                  "\r",
+                  "pm.test(\"Status code is 404\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{Customer2_token}}",
+                "type": "text"
+              },
+              {
+                "key": "X-AUTH-SECRET-KEY",
+                "value": "{{secretkey}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "\r\n{\r\n  \"from_account\": \"{{Customer2_phone_number}}\",\r\n  \"to_account\": \"016237284234\",\r\n  \"amount\": 500\r\n}"
+            },
+            "url": {
+              "raw": "{{Base_url}}/transaction/withdraw",
+              "host": [
+                "{{Base_url}}"
+              ],
+              "path": [
+                "transaction",
+                "withdraw"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "Base_url",
+      "value": ""
+    },
+    {
+      "key": "secretkey",
+      "value": ""
+    },
+    {
+      "key": "Admin_token",
+      "value": ""
+    },
+    {
+      "key": "ramdomID",
+      "value": ""
+    },
+    {
+      "key": "randomPhoneNumber",
+      "value": ""
+    },
+    {
+      "key": "Customer1_id",
+      "value": ""
+    },
+    {
+      "key": "Customer1_email",
+      "value": ""
+    },
+    {
+      "key": "Customer1_phone_number",
+      "value": ""
+    },
+    {
+      "key": "Customer2_id",
+      "value": ""
+    },
+    {
+      "key": "Customer2_email",
+      "value": ""
+    },
+    {
+      "key": "Customer2_phone_number",
+      "value": ""
+    },
+    {
+      "key": "Agent_id",
+      "value": ""
+    },
+    {
+      "key": "Agent_email",
+      "value": ""
+    },
+    {
+      "key": "Agent_phonNumber",
+      "value": ""
+    },
+    {
+      "key": "System_token",
+      "value": ""
+    },
+    {
+      "key": "G_token",
+      "value": ""
+    },
+    {
+      "key": "Emailid",
+      "value": ""
+    },
+    {
+      "key": "OTP",
+      "value": ""
+    },
+    {
+      "key": "AGENT_token",
+      "value": ""
+    },
+    {
+      "key": "Customer1_Emailid",
+      "value": ""
+    },
+    {
+      "key": "Customer1_token",
+      "value": ""
+    },
+    {
+      "key": "Customer2_Emailid",
+      "value": ""
+    },
+    {
+      "key": "Customer2_token",
+      "value": ""
+    },
+    {
+      "key": "OTP_1",
+      "value": ""
+    },
+    {
+      "key": "OTP_2",
+      "value": ""
+    }
+  ]
+}
