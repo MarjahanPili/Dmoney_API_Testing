@@ -46,3 +46,10 @@ https://github.com/MarjahanPili/Dmoney_API_Testing.git
 
 ---
 
+### API Collection Documentation
+[Click here to see the documentation](https://documenter.getpostman.com/view/18991706/2sBXqQHJdw)
+
+### Report
+<img width="866" height="872" alt="image" src="https://github.com/user-attachments/assets/d397ab63-6845-4a56-8c03-cd3e42fc2e94" />
+
+
